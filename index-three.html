@@ -4779,8 +4779,8 @@ K.init=function(scene){K.scene=scene;var D=window.KKD;if(!D){K.fail=true;return}
    var B=function(n){return root.getObjectByName(n)};
    var h={wrap:wrap,root:root,mix:mix,act:act,w:{Idle_A:1,Walking_A:0,Running_A:0},bone:{ur:B('upperarmr'),ul:B('upperarml'),lr:B('lowerarmr'),ll:B('lowerarml'),sp:B('spine'),ch:B('chest'),hd:B('head'),hr:B('handslotr'),hl:B('handslotl'),hi:B('hips'),wr:B('wristr')},wp:{}};
    function add(nm,src,slot,rz){var o=src.scene.clone(true);o.rotation.z=rz;o.visible=false;o.traverse(function(m){if(m.isMesh){m.castShadow=true;m.frustumCulled=false}});slot.add(o);h.wp[nm]=o}
-   add('sword',wp.sword,h.bone.hr,Math.PI/2);add('staff',wp.staff,h.bone.hr,Math.PI/2);add('axe',wp.axe,h.bone.hr,Math.PI/2);add('dag',wp.dagger,h.bone.hr,Math.PI/2);add('dagl',wp.dagger,h.bone.hl,-Math.PI/2);
-   add('bow',wp.bow,h.bone.hl,-Math.PI/2);h.wp.bow.rotation.x=-Math.PI/2;add('shield',wp.shield,h.bone.hl,0);add('arrow',wp.arrow,h.bone.hr,Math.PI/2);
+   add('sword',wp.sword,h.bone.hr,0);add('staff',wp.staff,h.bone.hr,0);add('axe',wp.axe,h.bone.hr,0);add('dag',wp.dagger,h.bone.hr,0);add('dagl',wp.dagger,h.bone.hl,-Math.PI/2);
+   add('bow',wp.bow,h.bone.hl,0);h.wp.bow.rotation.set(-Math.PI/2,0,Math.PI);add('shield',wp.shield,h.bone.hl,0);add('arrow',wp.arrow,h.bone.hr,Math.PI/2);
    CH[k]=h}
   K.ok=true}catch(e){K.fail=true;console.log('KK erro',e)}})()};
 /* gira osso em torno de eixo do MODELO */
@@ -4794,7 +4794,7 @@ var PO={
   rot(h,b.ul,1,0,0,-1.45*env(u,[[0,0],[.15,1],[.82,1],[1,0]]));rot(h,b.ll,1,0,0,0);
   rot(h,b.ur,1,0,0,-1.35*env(u,[[0,0],[.15,1],[.82,1],[1,0]]));rot(h,b.ur,0,1,0,.55*env(u,[[0,0],[.15,1],[.82,1],[1,0]]));
   rot(h,b.lr,0,1,0,.2+1.5*d);rot(h,b.sp,0,1,0,-.25*env(u,[[0,0],[.15,1],[.82,1],[1,0]]))},
- cast:function(h,u){var b=h.bone,a=env(u,[[0,0],[.3,1],[.6,.9],[1,0]]);rot(h,b.ur,1,0,0,-1.2*a);rot(h,b.lr,1,0,0,-.5*a);rot(h,b.hr,1,0,0,3.0*a);rot(h,b.sp,1,0,0,-.12*a)},
+ cast:function(h,u){var b=h.bone,a=env(u,[[0,0],[.3,1],[.6,.9],[1,0]]);rot(h,b.ur,1,0,0,-1.2*a);rot(h,b.lr,1,0,0,-.5*a);rot(h,b.hr,1,0,0,1.4*a);rot(h,b.sp,1,0,0,-.12*a)},
  slash:function(h,u){var b=h.bone,a=env(u,[[0,0],[.25,1],[.55,-.6],[.85,0]]);rot(h,b.ur,1,0,0,-1.3);rot(h,b.ur,0,1,0,.9*a);rot(h,b.lr,1,0,0,-.4);rot(h,b.ul,1,0,0,-1.3);rot(h,b.ul,0,1,0,-.9*a);rot(h,b.sp,0,1,0,.5*a)},
  shield:function(h,u){var b=h.bone,a=env(u,[[0,0],[.25,1],[.8,1],[1,0]]);rot(h,b.ul,1,0,0,-1.2*a);rot(h,b.ll,1,0,0,-.8*a);rot(h,b.ur,1,0,0,-2.4*a);rot(h,b.lr,1,0,0,-.2*a)}
 };
@@ -4814,13 +4814,13 @@ K.draw=function(o,Dfn,TM){if(!K.ok)return false;var now=performance.now(),dt=Mat
  else if(kind=='ass'){wpn.dag=1;wpn.dagl=1}
  else if(kind=='pal'){wpn.sword=1;wpn.shield=1}
  else if(o.hold||o.at>0){var t=o.tool;if(t=='esp')wpn.sword=1;else if(t=='caj'||t=='wnd')wpn.staff=1;else if(t=='ax')wpn.axe=1;else if(t=='arc')wpn.bow=1;else if(t&&TM[t])wpn.mb=t}
- if(o.esc&&!o.swim)wpn.shield=1;
+ if(o.esc&&!o.swim){wpn.shield=1;if(!kind||kind=='swing'){rot(h,h.bone.ul,1,0,0,-.5);rot(h,h.bone.ll,1,0,0,-1.1)}}
  if(kind){var f=kind=='bow'?PO.bow:kind=='mag'||kind=='cast'?PO.cast:kind=='ass'?PO.slash:kind=='pal'?(o.shieldUp?PO.shield:PO.slash):PO.swing;f(h,u)}
- else if(o.hold){var b=h.bone;rot(h,b.ur,1,0,0,-.55);rot(h,b.lr,1,0,0,-.9)}
+ else if(o.hold){var b=h.bone;if(o.tool=='arc'){rot(h,b.ul,1,0,0,-1.3);rot(h,b.ur,1,0,0,-.5);rot(h,b.lr,1,0,0,-.9)}else{rot(h,b.ur,1,0,0,-.55);rot(h,b.lr,1,0,0,-.9)}}
  for(var q in h.wp)h.wp[q].visible=!!wpn[q];
  w.updateMatrixWorld(true);
  if(wpn.bow&&h.wp.bow.visible){}
- K.mbm=null;if(wpn.mb){Ma.copy(h.bone.hr.matrixWorld);Ma.decompose(Va,Qa,Vb);Qb.setFromAxisAngle(Vb.set(0,0,1),Math.PI/2);Qa.multiply(Qb);Ma.compose(Va,Qa,Vb.set(1,1,1));var mm=new Float32Array(Ma.elements);K.mbm=mm;Dfn(TM[wpn.mb],mm,ONE,0,1,0)}
+ K.mbm=null;if(wpn.mb){Ma.copy(h.bone.hr.matrixWorld);Ma.decompose(Va,Qa,Vb);Ma.compose(Va,Qa,Vb.set(1,1,1));var mm=new Float32Array(Ma.elements);K.mbm=mm;Dfn(TM[wpn.mb],mm,ONE,0,1,0)}
  return true};
 K.hide=function(){for(var k in CH)CH[k].wrap.visible=false};
 K.CH=CH;return K})();
